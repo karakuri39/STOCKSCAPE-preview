@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0a1018">
+    <title>STOCKSCAPE — 日本株3Dマップ</title>
+    <script type="module" crossorigin src="./assets/index-I1IkrffA.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-naNR6MgV.css">
+  </head>
+  <body>
+    <header class="masthead">
+      <a class="brand" href="./">STOCKSCAPE<span>.</span></a>
+      <span class="dataset-label">サンプルデータ</span>
+    </header>
+    <main>
+      <div class="intro">
+        <h1>日本株 3Dマップ</h1>
+        <p>球の体積は時価総額、球同士の距離は値動きの相関を表します。</p>
+      </div>
+      <div class="workspace">
+        <section class="stage" aria-label="銘柄の3D配置">
+          <div id="viewport"></div>
+          <p id="status" role="status">銘柄データを読み込んでいます…</p>
+          <p id="controls" class="controls" hidden>ドラッグで回転 <span>·</span> ホイールでズーム</p>
+        </section>
+        <aside class="panel" aria-labelledby="stock-heading">
+          <div class="panel-header">
+            <h2 id="stock-heading">銘柄一覧</h2>
+            <span id="stock-count"></span>
+          </div>
+          <div id="selection" class="selection" aria-live="polite">
+            <span>銘柄を選択</span>
+          </div>
+          <ul id="stock-list" class="stock-list"></ul>
+        </aside>
+      </div>
+    </main>
+  </body>
+</html>
