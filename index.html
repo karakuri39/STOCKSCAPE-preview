@@ -5,69 +5,48 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0a1018">
     <title>STOCKSCAPE — 日本株3Dマップ</title>
-    <script type="module" crossorigin src="./assets/index-DNd2nWMj.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BuimAkbI.css">
+    <script type="module" crossorigin src="./assets/index-BnHc4bj8.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DoC4rSXE.css">
   </head>
   <body>
     <header class="masthead">
       <a class="brand" href="./">STOCKSCAPE<span>.</span></a>
+      <h1>日本株 3Dマップ</h1>
+      <nav class="tabs" role="tablist" aria-label="ページ">
+        <button type="button" role="tab" id="tab-map" aria-controls="map" aria-selected="true">マップ</button>
+        <button type="button" role="tab" id="tab-guide" aria-controls="guide" aria-selected="false" tabindex="-1">見方</button>
+      </nav>
       <span class="dataset-label">サンプルデータ（実際の株価ではありません）</span>
     </header>
-    <main>
-      <div class="intro">
-        <h1>日本株 3Dマップ</h1>
-        <p>銘柄の値動きのつながりを、色と距離から探索する。</p>
-      </div>
+    <main id="map" role="tabpanel" aria-labelledby="tab-map">
+      <section id="market" class="market" aria-label="市場のまとめ" hidden></section>
       <section class="filter-bar" aria-label="色と絞り込み" id="filters" hidden>
         <div id="color-mode" class="color-mode" hidden>
           <span id="color-heading">球の色</span>
           <div class="color-buttons" role="group" aria-labelledby="color-heading">
+            <button type="button" data-color="change" aria-pressed="false">騰落率</button>
             <button type="button" data-color="sector" aria-pressed="true">業種</button>
             <button type="button" data-color="group" aria-pressed="false">グループ</button>
-            <button type="button" data-color="change" aria-pressed="false">騰落率</button>
           </div>
           <div id="periods" class="periods" hidden>
             <span id="period-heading">相関の期間</span>
             <div id="period-buttons" class="color-buttons" role="group" aria-labelledby="period-heading"></div>
-            <span>球の距離、値動きが近い銘柄、グループに反映します</span>
-          </div>
-          <div id="change-legend" class="change-legend" data-legend="change" hidden>
-            <span>前日比</span>
-            <span>−3%以下</span><span class="change-scale" aria-hidden="true"></span><span>+3%以上</span>
-            <span>下落は青、変わらずは灰色、上昇は赤</span>
-          </div>
-          <div id="group-legend" class="group-legend" data-legend="group" hidden>
-            <p>相関をもとに、似た動きの銘柄を8つに自動で分けています。押すと、そのグループに絞り込みます。</p>
-            <div id="group-buttons" class="group-buttons" role="group" aria-label="グループ凡例とフィルター"></div>
           </div>
         </div>
-        <div id="sector-filters" class="sector-filters" role="group" aria-label="セクター凡例とフィルター"></div>
-        <label class="search">銘柄検索 <input id="stock-search" type="search" placeholder="コード・企業名"></label>
-      </section>
-      <section class="map-guide" aria-labelledby="guide-heading">
-        <h2 id="guide-heading">このマップの読み方</h2>
-        <dl>
-          <div><dt>色</dt><dd id="color-guide">セクター（この画面用の暫定分類）</dd></div>
-          <div><dt>球の体積</dt><dd>合成データの時価総額に比例</dd></div>
-          <div><dt>球の距離</dt><dd>近いほど値動きの相関が高い傾向。3D配置で近似しています。株価はサンプルで、実際の値動きではありません。</dd></div>
-          <div><dt>X・Y・Z</dt><dd>MDSで求めた配置の方向。株価や騰落率などの単位はありません。</dd></div>
-        </dl>
+        <label class="search"><span>銘柄検索</span> <input id="stock-search" type="search" placeholder="コード・企業名"></label>
+        <div id="group-legend" class="group-legend" data-legend="group" hidden>
+          <p>相関をもとに、似た動きの銘柄を8つに自動で分けています。押すと、そのグループに絞り込みます。</p>
+          <div id="group-buttons" class="group-buttons" role="group" aria-label="グループ凡例とフィルター"></div>
+        </div>
       </section>
       <div class="workspace">
+        <aside class="sectors" aria-labelledby="sector-heading">
+          <h2 id="sector-heading">業種</h2>
+          <div id="sector-columns" class="sector-columns" aria-hidden="true" hidden><span>平均</span><span>前日比</span><span>1週間</span></div>
+          <div id="sector-filters" class="sector-filters" role="group" aria-label="セクター凡例とフィルター"></div>
+        </aside>
         <section class="stage" aria-label="銘柄の3D配置">
           <div id="viewport"></div>
-          <section id="timeline" class="timeline" aria-labelledby="timeline-heading" hidden>
-            <div class="timeline-header">
-              <h2 id="timeline-heading">1週間の変化</h2>
-              <output id="timeline-date" for="timeline-day"></output>
-            </div>
-            <label class="timeline-control" for="timeline-day">
-              <span class="sr-only">表示日を切り替える</span>
-              <input id="timeline-day" type="range" min="0" max="4" step="1" value="4">
-            </label>
-            <div id="timeline-ticks" class="timeline-ticks" aria-hidden="true"></div>
-            <p>サンプルの株価による5平日。各日の配置には、その日までの<span id="timeline-sessions">60</span>セッションを使用します。</p>
-          </section>
           <div id="view-buttons" class="view-buttons" role="group" aria-label="カメラの視点" hidden>
             <button type="button" data-view="angled" aria-pressed="true">斜め</button>
             <button type="button" data-view="top" aria-pressed="false">真上</button>
@@ -76,6 +55,33 @@
           <p id="status" role="status">銘柄データを読み込んでいます…</p>
           <p id="controls" class="controls" hidden>ドラッグで回転 <span>·</span> ホイールでズーム<em> <span>·</span> 球のない場所を押すと選択解除</em></p>
         </section>
+        <div class="legend-bar">
+          <section id="timeline" class="timeline" aria-labelledby="timeline-heading" hidden>
+            <div class="timeline-header">
+              <h2 id="timeline-heading">表示日</h2>
+              <output id="timeline-date" for="timeline-day"></output>
+            </div>
+            <label class="timeline-control" for="timeline-day">
+              <span class="sr-only">表示日を切り替える</span>
+              <input id="timeline-day" type="range" min="0" max="4" step="1" value="4">
+            </label>
+            <div id="timeline-ticks" class="timeline-ticks" aria-hidden="true"></div>
+          </section>
+          <section id="change-legend" class="change-legend" data-legend="change" aria-labelledby="change-heading" hidden>
+            <h2 id="change-heading">騰落率の色 <small>球は前日比、外側の輪は1週間</small></h2>
+            <ol id="change-steps" class="change-steps"></ol>
+          </section>
+          <section id="distance" class="distance" aria-labelledby="distance-heading" hidden>
+            <h2 id="distance-heading">球と球の距離 <small>直近<span id="timeline-sessions">60</span>営業日の相関</small></h2>
+            <div class="distance-scale" aria-hidden="true">
+              <span class="distance-range" id="distance-range"></span>
+              <span class="distance-tick" style="left: 0">近い<br>同じ動き</span>
+              <span class="distance-tick" style="left: 70.7%">遠い<br>関係なし</span>
+              <span class="distance-tick" style="left: 100%">最も遠い<br>逆の動き</span>
+            </div>
+            <p id="distance-note"></p>
+          </section>
+        </div>
         <aside class="panel" aria-labelledby="stock-heading">
           <div class="panel-header">
             <h2 id="stock-heading">銘柄一覧</h2>
@@ -84,21 +90,118 @@
           <div id="selection" class="selection" aria-live="polite">
             <span>銘柄を選択</span>
           </div>
+          <section id="movers" class="movers panel-section" aria-labelledby="movers-heading" hidden>
+            <h3 id="movers-heading">動きが大きい銘柄 <small>サンプル</small></h3>
+            <div class="mover-columns" aria-hidden="true"><span></span><span>前日比</span><span>1週間</span></div>
+            <ol id="mover-list"></ol>
+          </section>
           <section id="prices" class="prices panel-section" aria-labelledby="prices-heading" hidden>
             <h3 id="prices-heading">終値の推移 <small>サンプル</small></h3>
-            <p class="price-now"><span id="price-date"></span><strong id="price-close"></strong><span id="price-change"></span></p>
+            <p class="price-now"><span id="price-date"></span><strong id="price-close"></strong><span id="price-change"></span><span id="price-week"></span></p>
             <svg id="price-chart" viewBox="0 0 274 76" role="img"></svg>
             <div class="price-axis"><span id="price-start"></span><span id="price-end"></span></div>
             <p id="price-range"></p>
           </section>
           <section id="neighbors" class="neighbors panel-section" aria-labelledby="neighbors-heading" hidden>
             <h3 id="neighbors-heading">値動きが近い銘柄 <small>サンプル</small></h3>
-            <p>数値は相関。1に近いほど似た動きです。サンプルの株価で計算しています。</p>
+            <p><i class="line near" aria-hidden="true"></i>白い線の相手。数値は相関で、+1に近いほど似た動きです。</p>
             <ol id="neighbor-list"></ol>
+          </section>
+          <section id="farthest" class="neighbors panel-section" aria-labelledby="farthest-heading" hidden>
+            <h3 id="farthest-heading">値動きが最も遠い銘柄 <small>サンプル</small></h3>
+            <p><i class="line far" aria-hidden="true"></i>黄色い線の相手。0に近いと関係が薄く、−1に近いと逆の動きです。</p>
+            <ol id="farthest-list"></ol>
           </section>
           <ul id="stock-list" class="stock-list"></ul>
         </aside>
       </div>
+      <p class="more">球の色、距離、X・Y・Zの意味は<button type="button" id="open-guide">「見方」のページ</button>で説明しています。</p>
+    </main>
+    <main id="guide" class="guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+      <h2>マップの見方</h2>
+      <p class="lead">1つの球が1つの会社です。似た値動きをする会社ほど近くに置いています。まず「どの球とどの球が近いか」、次に「色」を見ると、市場のようすがつかめます。</p>
+
+      <section aria-labelledby="guide-distance">
+        <h3 id="guide-distance">球と球の距離は、値動きの似方を表します</h3>
+        <p>2つの会社の毎日の値動きを比べ、どれだけそろって動いたかを「相関」という−1から+1までの数で表します。相関が高いほど、球を近くに置きます。</p>
+        <div class="relations">
+          <figure>
+            <svg viewBox="0 0 200 118" role="img" aria-label="近い2つの球と、そろって上下する2本の線">
+              <circle class="ball a" cx="84" cy="24" r="14"/><circle class="ball b" cx="116" cy="24" r="14"/>
+              <polyline class="path a" points="10,96 40,74 70,86 100,62 130,78 160,54 190,62"/>
+              <polyline class="path b" points="10,106 40,86 70,97 100,74 130,88 160,66 190,72"/>
+            </svg>
+            <figcaption><strong>近い：似た動き</strong>一方が上がる日は、もう一方も上がりやすい関係です。相関は+1に近くなります。</figcaption>
+          </figure>
+          <figure>
+            <svg viewBox="0 0 200 118" role="img" aria-label="離れた2つの球と、別々に動く2本の線">
+              <line class="gap" x1="58" y1="24" x2="142" y2="24"/>
+              <circle class="ball a" cx="44" cy="24" r="14"/><circle class="ball b" cx="156" cy="24" r="14"/>
+              <polyline class="path a" points="10,96 40,74 70,86 100,62 130,78 160,54 190,62"/>
+              <polyline class="path b" points="10,90 40,78 70,64 100,76 130,92 160,80 190,70"/>
+            </svg>
+            <figcaption><strong>遠い：関係が薄い</strong>一方が上がっても、もう一方が上がるか下がるかは決まっていません。相関は0に近くなります。</figcaption>
+          </figure>
+          <figure>
+            <svg viewBox="0 0 200 118" role="img" aria-label="最も離れた2つの球と、反対に動く2本の線">
+              <line class="gap" x1="32" y1="24" x2="168" y2="24"/>
+              <circle class="ball a" cx="18" cy="24" r="14"/><circle class="ball b" cx="182" cy="24" r="14"/>
+              <polyline class="path a" points="10,96 40,74 70,86 100,62 130,78 160,54 190,62"/>
+              <polyline class="path b" points="10,62 40,84 70,72 100,96 130,80 160,104 190,96"/>
+            </svg>
+            <figcaption><strong>最も遠い：逆の動き</strong>一方が上がる日は、もう一方が下がりやすい関係です。相関は−1に近くなります。</figcaption>
+          </figure>
+        </div>
+        <ul>
+          <li><strong>「関係が薄い」と「逆の動き」は、どちらも遠くなります。</strong>見た目の距離だけでは区別しにくいので、球を押して「値動きが最も遠い銘柄」の数値で確かめてください。マイナスが大きければ逆の動きです。</li>
+          <li><strong>今あるのは「関係が薄い」までか、「逆の動き」もあるか</strong>は、マップの下の「球と球の距離」の目盛りで分かります。色の付いた範囲が、その日と期間の100銘柄どうしの相関です。株は市場全体につられて一緒に動きやすく、はっきり逆に動く組み合わせは多くありません。</li>
+          <li><strong>距離は、おおよその目安です。</strong>100銘柄すべての関係を立体の中に正確には置けないため、ずれがあります。正確な相関は、球を押したときの一覧の数値を見てください。</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="guide-axes">
+        <h3 id="guide-axes">X・Y・Zの向きに、決まった意味はありません</h3>
+        <p>普通のグラフと違い、「右ほど株価が高い」「上ほど上がった」といった意味はなく、単位もありません。上下、左右、手前と奥は、似た銘柄どうしを近くに置いた結果として決まった場所です。見るのは向きではなく、球と球の間隔だけです。</p>
+        <ul>
+          <li>立体にしているのは、平面より多くの「近い、遠い」の関係を無理なく置けるためです。</li>
+          <li>どの向きに回しても、球と球の関係は変わりません。画面では重なって見えても、奥行きが離れていることがあります。回して確かめてください。</li>
+          <li>中央にある球が重要、端にある球が悪い、という意味もありません。</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="guide-sphere">
+        <h3 id="guide-sphere">1つの球の見方</h3>
+        <div class="anatomy">
+          <svg viewBox="0 0 160 160" role="img" aria-label="中が赤く、外側の輪が青い球の例">
+            <circle cx="80" cy="80" r="52" fill="#db3a3f"/>
+            <circle cx="80" cy="80" r="64" fill="none" stroke="#2f85ea" stroke-width="13"/>
+          </svg>
+          <dl>
+            <div><dt>球の色</dt><dd>前日比の騰落率です。上昇は赤、下落は青、0.5%未満の動きは灰色です。動きが大きいほど明るくなります。</dd></div>
+            <div><dt>外側の輪の色</dt><dd>1週間（5営業日）の騰落率です。色の意味は球と同じです。</dd></div>
+            <div><dt>球の大きさ</dt><dd>時価総額（会社の規模）です。体積が時価総額に比例します。</dd></div>
+          </dl>
+        </div>
+        <p>図の例は「今日は上がったが、1週間では下がっている」会社です。輪が赤で球が青なら、その反対です。</p>
+      </section>
+
+      <section aria-labelledby="guide-use">
+        <h3 id="guide-use">使い方</h3>
+        <dl class="uses">
+          <div><dt>球を押す</dt><dd>その会社の終値のグラフと、値動きが近い5銘柄（白い線）、最も遠い3銘柄（黄色い線）を表示します。もう一度押すと戻ります。</dd></div>
+          <div><dt>球に触れる</dt><dd>マウスを重ねると、社名と騰落率が出ます。スマホでは球を押してください。場所が足りず名前が出ていない球も確かめられます。</dd></div>
+          <div><dt>業種を押す</dt><dd>その業種の球だけが残り、ほかは薄い影になります。業種名は、その業種の球が集まる場所の中心あたりに出ます。</dd></div>
+          <div><dt>表示日を動かす</dt><dd>その日の色と配置に変わります。球が動くのは、値動きの似方が変わったためです。上がった、下がったという意味ではありません。</dd></div>
+          <div><dt>相関の期間</dt><dd>値動きを比べる長さです。1か月は最近の関係、1年は長く続く関係を表します。</dd></div>
+          <div><dt>球の色を変える</dt><dd>「業種」では業種ごとの色、「グループ」では値動きから自動で分けた8つの集まりの色になります。このときは輪を表示しません。</dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="guide-data">
+        <h3 id="guide-data">データについて</h3>
+        <p>会社名は実在しますが、株価、時価総額、相関はすべて見本として作った数値です。実際の値動きではないので、投資の判断には使えません。業種の分類も、この画面用の仮のものです。</p>
+      </section>
+      <p><button type="button" id="open-map" class="primary">マップに戻る</button></p>
     </main>
   </body>
 </html>
