@@ -5,29 +5,41 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0a1018">
     <title>STOCKSCAPE — 日本株3Dマップ</title>
-    <script type="module" crossorigin src="./assets/index-XsKxzANu.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-7tiDnRD8.css">
+    <script type="module" crossorigin src="./assets/index-C71818h5.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B76THGUk.css">
   </head>
   <body>
     <header class="masthead">
       <a class="brand" href="./">STOCKSCAPE<span>.</span></a>
-      <span class="dataset-label">サンプルデータ</span>
+      <span class="dataset-label">サンプルデータ（実際の株価ではありません）</span>
     </header>
     <main>
       <div class="intro">
         <h1>日本株 3Dマップ</h1>
         <p>銘柄の値動きのつながりを、色と距離から探索する。</p>
       </div>
-      <section class="filter-bar" aria-label="銘柄を絞り込む" id="filters" hidden>
+      <section class="filter-bar" aria-label="色と絞り込み" id="filters" hidden>
+        <div id="color-mode" class="color-mode" hidden>
+          <span id="color-heading">球の色</span>
+          <div class="color-buttons" role="group" aria-labelledby="color-heading">
+            <button type="button" data-color="sector" aria-pressed="true">業種</button>
+            <button type="button" data-color="change" aria-pressed="false">騰落率</button>
+          </div>
+          <div id="change-legend" class="change-legend" hidden>
+            <span>前日比</span>
+            <span>−3%以下</span><span class="change-scale" aria-hidden="true"></span><span>+3%以上</span>
+            <span>下落は青、変わらずは灰色、上昇は赤</span>
+          </div>
+        </div>
         <div id="sector-filters" class="sector-filters" role="group" aria-label="セクター凡例とフィルター"></div>
         <label class="search">銘柄検索 <input id="stock-search" type="search" placeholder="コード・企業名"></label>
       </section>
       <section class="map-guide" aria-labelledby="guide-heading">
         <h2 id="guide-heading">このマップの読み方</h2>
         <dl>
-          <div><dt>色</dt><dd>セクター（この画面用の暫定分類）</dd></div>
+          <div><dt>色</dt><dd id="color-guide">セクター（この画面用の暫定分類）</dd></div>
           <div><dt>球の体積</dt><dd>合成データの時価総額に比例</dd></div>
-          <div><dt>球の距離</dt><dd>近いほど値動きの相関が高い傾向。3D配置で近似しています。</dd></div>
+          <div><dt>球の距離</dt><dd>近いほど値動きの相関が高い傾向。3D配置で近似しています。株価はサンプルで、実際の値動きではありません。</dd></div>
           <div><dt>X・Y・Z</dt><dd>MDSで求めた配置の方向。株価や騰落率などの単位はありません。</dd></div>
         </dl>
       </section>
@@ -44,7 +56,7 @@
               <input id="timeline-day" type="range" min="0" max="4" step="1" value="4">
             </label>
             <div id="timeline-ticks" class="timeline-ticks" aria-hidden="true"></div>
-            <p>合成データの5平日。各日の配置には、その日までの60セッションを使用します。</p>
+            <p>サンプルの株価による5平日。各日の配置には、その日までの60セッションを使用します。</p>
           </section>
           <div id="view-buttons" class="view-buttons" role="group" aria-label="カメラの視点" hidden>
             <button type="button" data-view="angled" aria-pressed="true">斜め</button>
@@ -52,7 +64,7 @@
           </div>
           <p id="empty" class="empty" role="status" hidden>条件に一致する銘柄がありません。</p>
           <p id="status" role="status">銘柄データを読み込んでいます…</p>
-          <p id="controls" class="controls" hidden>ドラッグで回転 <span>·</span> ホイールでズーム</p>
+          <p id="controls" class="controls" hidden>ドラッグで回転 <span>·</span> ホイールでズーム<em> <span>·</span> 球のない場所を押すと選択解除</em></p>
         </section>
         <aside class="panel" aria-labelledby="stock-heading">
           <div class="panel-header">
@@ -62,6 +74,18 @@
           <div id="selection" class="selection" aria-live="polite">
             <span>銘柄を選択</span>
           </div>
+          <section id="prices" class="prices panel-section" aria-labelledby="prices-heading" hidden>
+            <h3 id="prices-heading">終値の推移 <small>サンプル</small></h3>
+            <p class="price-now"><span id="price-date"></span><strong id="price-close"></strong><span id="price-change"></span></p>
+            <svg id="price-chart" viewBox="0 0 274 76" role="img"></svg>
+            <div class="price-axis"><span id="price-start"></span><span id="price-end"></span></div>
+            <p id="price-range"></p>
+          </section>
+          <section id="neighbors" class="neighbors panel-section" aria-labelledby="neighbors-heading" hidden>
+            <h3 id="neighbors-heading">値動きが近い銘柄 <small>サンプル</small></h3>
+            <p>数値は相関。1に近いほど似た動きです。サンプルの株価で計算しています。</p>
+            <ol id="neighbor-list"></ol>
+          </section>
           <ul id="stock-list" class="stock-list"></ul>
         </aside>
       </div>
