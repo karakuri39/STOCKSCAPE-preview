@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0a1018">
     <title>STOCKSCAPE — 日本株3Dマップ</title>
-    <script type="module" crossorigin src="./assets/index-I1IkrffA.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-naNR6MgV.css">
+    <script type="module" crossorigin src="./assets/index-XsKxzANu.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-7tiDnRD8.css">
   </head>
   <body>
     <header class="masthead">
@@ -16,18 +16,48 @@
     <main>
       <div class="intro">
         <h1>日本株 3Dマップ</h1>
-        <p>球の体積は時価総額、球同士の距離は値動きの相関を表します。</p>
+        <p>銘柄の値動きのつながりを、色と距離から探索する。</p>
       </div>
+      <section class="filter-bar" aria-label="銘柄を絞り込む" id="filters" hidden>
+        <div id="sector-filters" class="sector-filters" role="group" aria-label="セクター凡例とフィルター"></div>
+        <label class="search">銘柄検索 <input id="stock-search" type="search" placeholder="コード・企業名"></label>
+      </section>
+      <section class="map-guide" aria-labelledby="guide-heading">
+        <h2 id="guide-heading">このマップの読み方</h2>
+        <dl>
+          <div><dt>色</dt><dd>セクター（この画面用の暫定分類）</dd></div>
+          <div><dt>球の体積</dt><dd>合成データの時価総額に比例</dd></div>
+          <div><dt>球の距離</dt><dd>近いほど値動きの相関が高い傾向。3D配置で近似しています。</dd></div>
+          <div><dt>X・Y・Z</dt><dd>MDSで求めた配置の方向。株価や騰落率などの単位はありません。</dd></div>
+        </dl>
+      </section>
       <div class="workspace">
         <section class="stage" aria-label="銘柄の3D配置">
           <div id="viewport"></div>
+          <section id="timeline" class="timeline" aria-labelledby="timeline-heading" hidden>
+            <div class="timeline-header">
+              <h2 id="timeline-heading">1週間の変化</h2>
+              <output id="timeline-date" for="timeline-day"></output>
+            </div>
+            <label class="timeline-control" for="timeline-day">
+              <span class="sr-only">表示日を切り替える</span>
+              <input id="timeline-day" type="range" min="0" max="4" step="1" value="4">
+            </label>
+            <div id="timeline-ticks" class="timeline-ticks" aria-hidden="true"></div>
+            <p>合成データの5平日。各日の配置には、その日までの60セッションを使用します。</p>
+          </section>
+          <div id="view-buttons" class="view-buttons" role="group" aria-label="カメラの視点" hidden>
+            <button type="button" data-view="angled" aria-pressed="true">斜め</button>
+            <button type="button" data-view="top" aria-pressed="false">真上</button>
+          </div>
+          <p id="empty" class="empty" role="status" hidden>条件に一致する銘柄がありません。</p>
           <p id="status" role="status">銘柄データを読み込んでいます…</p>
           <p id="controls" class="controls" hidden>ドラッグで回転 <span>·</span> ホイールでズーム</p>
         </section>
         <aside class="panel" aria-labelledby="stock-heading">
           <div class="panel-header">
             <h2 id="stock-heading">銘柄一覧</h2>
-            <span id="stock-count"></span>
+            <span id="stock-count" aria-live="polite"></span>
           </div>
           <div id="selection" class="selection" aria-live="polite">
             <span>銘柄を選択</span>
